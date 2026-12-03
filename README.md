@@ -44,4 +44,4 @@ yarn build
 yarn start:dev
 ```
 
-Swagger открыт на `http://localhost:3953/api`. Команда тестового набора: `yarn test --runInBand`. Сервер инициализирует [Telegram](src/telegram/telegram.module.ts) и [Mixpanel](src/mixpanel/mixpanel.service.ts) при штатном запуске. Для просмотра сценария без интеграций нужен отдельный мок-каталог клиента; не запускайте сервер с рабочими ключами для показа.
+Swagger открыт на `http://localhost:3953/api`. Команда тестового набора: `yarn test --runInBand`. Сервер инициализирует [Telegram](src/telegram/telegram.module.ts) и [Mixpanel](src/mixpanel/mixpanel.service.ts) при штатном запуске. Для просмотра сценария без интеграций используйте [отдельный мок-каталог клиента](https://github.com/K0rzet/nashi-app-center-front-react#демо-без-telegram); не запускайте сервер с рабочими ключами для показа.
