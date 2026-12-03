@@ -36,3 +36,9 @@ lerna-debug.log*
 !.vscode/extensions.json
 
 .env
+
+# Pass runtime configuration through the shell instead of tracking dotenv files
+.env.*
+*.env
+*.env.*
+env.example
