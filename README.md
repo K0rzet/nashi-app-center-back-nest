@@ -1,73 +1,47 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="200" alt="Nest Logo" /></a>
-</p>
+# Nashi App Center API
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+NestJS API каталога приложений. Посетитель просматривает карточки, а администратор управляет их содержимым и порядком и загружает иллюстрации. [Клиент каталога](https://github.com/K0rzet/nashi-app-center-front-react) показывает карточки и форму редактирования.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://coveralls.io/github/nestjs/nest?branch=master" target="_blank"><img src="https://coveralls.io/repos/github/nestjs/nest/badge.svg?branch=master#9" alt="Coverage" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Контракт карточки
 
-## Description
+Например, для вымышленного приложения:
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
-
-## Installation
-
-```bash
-$ yarn install
+```json
+{
+  "name": "Демо-блокнот",
+  "description": "Собирает короткие заметки",
+  "icon": "/uploads/projects/notebook.png",
+  "screenshots": [],
+  "category": "Инструменты",
+  "orderNumber": 1
+}
 ```
 
-## Running the app
+- `GET /applications` и `GET /applications/:id` читают каталог.
+- `POST /applications`, `PATCH /applications/:id`, `PATCH /applications/:id/order` и `DELETE /applications/:id` требуют роли администратора.
+- Имена полей описаны в [DTO](src/application/dto/create-application.dto.ts); методы и роли в [контроллере](src/application/application.controller.ts).
+
+### Тестовая загрузка
+
+В отдельном тестовом окружении отправьте созданную вами картинку как `multipart/form-data`: `POST /files?folder=projects`, поле `files`, с авторизацией тестового администратора. Используйте `url` из ответа для карточки и проверьте её через GET. [Контроллер загрузки](src/file/file.controller.ts) описывает параметры. Не используйте рабочие токены и настоящие материалы пользователей.
+
+## Локальная разработка
+
+Node.js 20, Yarn 1 и отдельная PostgreSQL. Значения передавайте через окружение оболочки, не через файл в Git.
+
+| Переменная | Назначение |
+|---|---|
+| `DATABASE_URL` | Подключение Prisma к тестовой базе. |
+| `JWT_SECRET` | Уникальный локальный секрет подписи. |
+| `BOT_TOKEN` | Токен отдельного тестового бота для текущего полного сервера. |
+| `MIXPANEL_TOKEN` | Токен отдельного тестового проекта аналитики для текущего полного сервера. |
 
 ```bash
-# development
-$ yarn run start
-
-# watch mode
-$ yarn run start:dev
-
-# production mode
-$ yarn run start:prod
+yarn install --frozen-lockfile
+yarn prisma generate
+yarn prisma migrate deploy
+yarn build
+yarn start:dev
 ```
 
-## Test
-
-```bash
-# unit tests
-$ yarn run test
-
-# e2e tests
-$ yarn run test:e2e
-
-# test coverage
-$ yarn run test:cov
-```
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://kamilmysliwiec.com)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](LICENSE).
+Swagger открыт на `http://localhost:3953/api`. Команда тестового набора: `yarn test --runInBand`. Сервер инициализирует [Telegram](src/telegram/telegram.module.ts) и [Mixpanel](src/mixpanel/mixpanel.service.ts) при штатном запуске. Для просмотра сценария без интеграций нужен отдельный мок-каталог клиента; не запускайте сервер с рабочими ключами для показа.
